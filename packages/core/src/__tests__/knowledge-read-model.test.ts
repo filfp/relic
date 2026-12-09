@@ -121,6 +121,37 @@ describe("Relic 2.0 knowledge read model", () => {
     );
   });
 
+  test("accepts record suffixes of three or more letters or digits", () => {
+    const copied = copyFixture();
+    const risks = join(copied, "knowledge/records/risks");
+    mkdirSync(risks);
+    const ids = ["RISK-k3x9p", "RISK-48213907", "RISK-K3X", "RISK-k3", "RISK-k3x_9", "RISK-k3x-9"];
+    for (const id of ids) {
+      writeFileSync(join(risks, `${id}.md`), `---\nid: ${id}\n---\n\n# ${id}\n`, "utf8");
+    }
+    const relicPath = join(copied, "relic.yaml");
+    writeFileSync(
+      relicPath,
+      `${readFileSync(relicPath, "utf8")}    risk: knowledge/records/risks\n`,
+      "utf8",
+    );
+
+    const project = loadKnowledgeProject(copied);
+    const invalid = (id: string) =>
+      project.documents
+        .find((document) => document.id === id)
+        ?.diagnostics.some((diagnostic) => diagnostic.code === "invalid-document-id");
+
+    expect(ids.map((id) => [id, invalid(id)])).toEqual([
+      ["RISK-k3x9p", false],
+      ["RISK-48213907", false],
+      ["RISK-K3X", false],
+      ["RISK-k3", true],
+      ["RISK-k3x_9", true],
+      ["RISK-k3x-9", true],
+    ]);
+  });
+
   test("discovers hyphenated record kinds with their full uppercase ID prefix", () => {
     const copied = copyFixture();
     const postmortems = join(copied, "knowledge/records/backend-postmortems");

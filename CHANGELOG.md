@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- A record identity's suffix may be three or more letters or digits, not only digits:
+  `TICKET-k3x9p` is valid next to `ADR-001`, so a project can draw suffixes at random when
+  parallel work makes sequential numbers collide. `relic verify` no longer reports such
+  identities as `invalid-document-id`. Specifications and shared documents are unchanged.
+
 ## [2.4.0] — 2026-11-17
 
 ### Added
