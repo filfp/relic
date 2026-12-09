@@ -265,7 +265,8 @@ function expectedId(memberships: CorpusMembership[], id: string): boolean {
   return memberships.some((membership) => {
     if (membership === "spec") return /^\d{3,}-[a-z0-9][a-z0-9-]*$/i.test(id);
     if (membership === "shared") return /^SHARED-[a-z0-9][a-z0-9-]*$/i.test(id);
-    return new RegExp(`^${membership}-\\d{3,}$`, "i").test(id);
+    // A record suffix is three or more letters or digits: sequential numbers or random draws.
+    return new RegExp(`^${membership}-[a-z0-9]{3,}$`, "i").test(id);
   });
 }
 

@@ -86,6 +86,10 @@ Canonical identities are case-insensitive:
 - project-declared `risk` record: `RISK-001`;
 - shared knowledge: `SHARED-auth-api`.
 
+A record's suffix is three or more letters or digits. Relic numbers its own kinds, as
+below; a project whose own rules draw random suffixes, such as `TICKET-k3x9p`, keeps
+them, and numbering ignores non-numeric suffixes.
+
 Record filenames contain the ID and a readable slug. A specification folder is named by
 its ID and contains canonical `index.html`. Other files inside a specification folder
 are searchable artifacts, not canonical Relic documents.
