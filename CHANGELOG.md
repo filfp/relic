@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.4.1] — 2026-12-09
+
 ### Changed
 
 - A record identity's suffix may be three or more letters or digits, not only digits:
