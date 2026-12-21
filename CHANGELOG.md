@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.6.1] — 2026-12-21
+
 ### Added
 
 - A specification can be cited as `SPEC-<digits>` (for example `SPEC-001` for
