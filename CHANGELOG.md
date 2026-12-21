@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.5.0] — 2026-12-21
+
 ### Added
 
 - `topology.journal` declares record kinds for the work that produces knowledge, such as
@@ -31,6 +33,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - `topology.records` is optional; only `specs` and `shared` are required. An absent map
   declares no kinds, and the parsed topology reports `records: {}`. Projects without
   `journal` behave as before.
+
+### Security
+
+- The viewer's build tooling moves to vite 8.1.7, which fixes GHSA-p4f5-76q4-ffq7 in the
+  development server. The published CLI never ran the vite server.
 
 ## [2.4.1] — 2026-12-09
 
