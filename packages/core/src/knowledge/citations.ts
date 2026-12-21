@@ -2,7 +2,13 @@ import { closeSync, existsSync, openSync, readSync, realpathSync, statSync } fro
 import { dirname, isAbsolute, resolve, sep } from "node:path";
 
 import { compareText } from "./address.ts";
-import { RECORD_ID_SUFFIX, SHARED_ID_SUFFIX_IN_TEXT } from "./identity.ts";
+import {
+  RECORD_ID_SUFFIX,
+  resolveSpecAlias,
+  SHARED_ID_SUFFIX_IN_TEXT,
+  SPEC_ALIAS_PREFIX,
+  SPEC_ALIAS_SUFFIX,
+} from "./identity.ts";
 import { escapeRegExp, literalIdPattern, wholeWordMatches } from "./journal.ts";
 import type {
   CanonicalDocument,
@@ -41,6 +47,8 @@ interface CitationIndex {
   journalByRealPath: Map<string, JournalTarget>;
   /** Every document ID in the view, lowercased: canonical identities are case-insensitive. */
   documentIds: Set<string>;
+  /** Every spec ID (folder name) in the view, for resolving `SPEC-<digits>` aliases. */
+  specIds: Set<string>;
   shapePattern: RegExp | null;
   /** Uppercase prefixes, longest first, with the kind each one declares. */
   kinds: Array<{ prefix: string; kind: string }>;
@@ -87,10 +95,17 @@ function corpusRootPaths(projectRoot: string, topology: KnowledgeTopology | unde
   return [...roots];
 }
 
+function suffixFor(kind: string): string {
+  if (kind === "shared") return SHARED_ID_SUFFIX_IN_TEXT;
+  if (kind === "spec") return SPEC_ALIAS_SUFFIX;
+  return RECORD_ID_SUFFIX;
+}
+
 function buildCitationIndex(projects: readonly CitationProject[]): CitationIndex {
   const journalIds = new Set<string>();
   const journalByRealPath = new Map<string, JournalTarget>();
   const documentIds = new Set<string>();
+  const specIds = new Set<string>();
   const kindByPrefix = new Map<string, string>();
   const corpusRoots: string[] = [];
 
@@ -98,6 +113,7 @@ function buildCitationIndex(projects: readonly CitationProject[]): CitationIndex
     const topology = project.knowledge.topology;
     if (topology) {
       kindByPrefix.set("SHARED", "shared");
+      kindByPrefix.set(SPEC_ALIAS_PREFIX, "spec");
       for (const kind of [
         ...Object.keys(topology.records),
         ...Object.keys(topology.journal ?? {}),
@@ -108,6 +124,7 @@ function buildCitationIndex(projects: readonly CitationProject[]): CitationIndex
     }
     for (const document of project.knowledge.documents) {
       if (document.id) documentIds.add(document.id.toLowerCase());
+      if (document.id && document.memberships.includes("spec")) specIds.add(document.id);
       if (document.zone !== "journal") continue;
       if (document.id) journalIds.add(document.id);
       journalByRealPath.set(resolve(project.projectRoot, document.path), {
@@ -123,12 +140,13 @@ function buildCitationIndex(projects: readonly CitationProject[]): CitationIndex
       right.prefix.length - left.prefix.length || compareText(left.prefix, right.prefix)
     );
   // The prefix is matched exactly as Relic writes IDs, in uppercase; the suffix is the one
-  // Relic accepts for the kind. Spec IDs have no prefix and are never matched.
+  // Relic accepts for the kind. Spec IDs have no prefix, so only the `SPEC-<digits>` alias
+  // is matched; the bare folder name never is.
   const shapePattern = kinds.length === 0
     ? null
     : new RegExp(
       kinds.map(({ prefix, kind }) =>
-        `${escapeRegExp(prefix)}-${kind === "shared" ? SHARED_ID_SUFFIX_IN_TEXT : RECORD_ID_SUFFIX}`
+        `${escapeRegExp(prefix)}-${suffixFor(kind)}`
       ).join("|"),
       "gu",
     );
@@ -137,6 +155,7 @@ function buildCitationIndex(projects: readonly CitationProject[]): CitationIndex
     journalPattern: literalIdPattern(journalIds),
     journalByRealPath,
     documentIds,
+    specIds,
     shapePattern,
     kinds,
     corpusRoots,
@@ -158,8 +177,26 @@ function unresolvedCitations(
 ): KnowledgeDiagnostic[] {
   return [...wholeWordMatches(text, index.shapePattern)]
     .filter((token) => !index.documentIds.has(token.toLowerCase()))
+    .filter((token) => resolveSpecAlias(token, index.specIds)?.status !== "resolved")
     .sort(compareText)
     .map((token) => {
+      const alias = resolveSpecAlias(token, index.specIds);
+      if (alias?.status === "ambiguous") {
+        return {
+          code: "unresolved-citation",
+          severity: "info" as const,
+          message: `${path} names ${token}, which is an ambiguous spec alias: ${alias.candidates.join(", ")} share that number.`,
+          path,
+        };
+      }
+      if (alias) {
+        return {
+          code: "unresolved-citation",
+          severity: "info" as const,
+          message: `${path} names ${token}, which has the shape of a spec alias but matches no spec.`,
+          path,
+        };
+      }
       const kind = kindOf(index, token);
       return {
         code: "unresolved-citation",

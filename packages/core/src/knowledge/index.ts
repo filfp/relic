@@ -7,6 +7,8 @@ export {
   resolveFederatedArtifactAuthority,
 } from "./federation.ts";
 export { loadKnowledgeProject } from "./read-model.ts";
+export { resolveSpecAlias } from "./identity.ts";
+export type { SpecAliasResolution } from "./identity.ts";
 export { MAX_PROJECT_FILE_BYTES, projectFileDiagnostics } from "./citations.ts";
 export type { ProjectFileList } from "./citations.ts";
 export { searchFederatedKnowledge, searchKnowledge } from "./search.ts";

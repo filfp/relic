@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A specification can be cited as `SPEC-<digits>` (for example `SPEC-001` for
+  `001-relic-2`) as well as by its folder name. The alias is not a second identity: it
+  resolves to the one spec in the view whose folder name starts with exactly those digits
+  and a hyphen (`SPEC-1` does not reach `001-…`). `relic search SPEC-001` returns that
+  spec. `relic verify` now treats `SPEC-<3+ digits>` as an ID shape: an alias with no spec,
+  or shared by several specs, is an `unresolved-citation` info diagnostic, the latter
+  naming the candidates.
+- The skill's knowledge-authoring reference suggests citing knowledge in forms Relic can
+  resolve.
+
 ## [2.6.0] — 2026-12-21
 
 ### Added

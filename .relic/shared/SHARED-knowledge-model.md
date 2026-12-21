@@ -30,6 +30,12 @@ a corpus root that do not exist as broken links, and lists, as information that 
 fails the gate, every token shaped like a declared kind's ID that no document in the view
 has. Search, serve, and the viewer never read project files.
 
+A specification's ID is its folder name (`001-relic-2`). It may also be cited as the alias
+`SPEC-001`, which resolves to the one spec in the view whose folder name starts with
+`001-`; the digits must match exactly, and an alias shared by several specs is reported as
+ambiguous rather than guessed. The alias is a citation form, never an identity, and search
+resolves it to the spec like its folder name.
+
 Specifications remain durable anchors for system and feature knowledge without imposing
 a specification-driven workflow. Notes, postmortems, incidents, runbooks, discussions,
 and compound kinds such as `backend-postmortem` remain ordinary project-declared records.

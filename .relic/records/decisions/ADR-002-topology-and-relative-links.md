@@ -124,6 +124,17 @@ Three rules apply to project files and spec artifacts:
   spec IDs are never matched because a spec folder name carries no citation prefix. An
   ID that differs from a document's only in letter case resolves, because identities are
   case-insensitive. Documents are audited the same way.
+- **Spec alias:** a specification may also be cited as `SPEC-<digits>` (three or more
+  digits, prefix in uppercase), an alias and not a second identity: the spec's ID stays
+  its folder name, documents still declare the folder name, and the duplicate-ID rules
+  are unchanged. The alias resolves to the spec whose folder name starts with exactly
+  those digits and a hyphen (`SPEC-001` reaches `001-relic-2`; `SPEC-1` does not), and
+  only when exactly one spec in the selected view, federation included, has that number.
+  `SPEC-<digits>` is always an ID shape for the audit. With no such spec the diagnostic
+  is the ordinary `unresolved-citation`; with several it is `unresolved-citation` as
+  well, and its message says the alias is ambiguous and names the candidates. Spec
+  numbers need not be unique. Search accepts the alias wherever it accepts a document
+  ID; relative links stay paths.
 
 A broken link is a path that does not exist on disk; an unresolved citation is an ID that
 only Relic could resolve through the topology. They are different failures and may
