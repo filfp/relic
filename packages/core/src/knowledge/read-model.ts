@@ -19,10 +19,12 @@ import {
   type RelicProjectConfigurationRead,
 } from "./config.ts";
 import { parseSpecHtml } from "./html.ts";
+import { journalCitationDiagnostics } from "./journal.ts";
 import { parseMarkdown } from "./markdown.ts";
 import type {
   CanonicalDocument,
   CorpusMembership,
+  CorpusZone,
   DocumentFormat,
   KnowledgeArtifact,
   KnowledgeDiagnostic,
@@ -261,6 +263,19 @@ function sortedMemberships(values: Set<CorpusMembership>): CorpusMembership[] {
   );
 }
 
+/**
+ * A document belongs to the journal when any of its memberships is a journal kind. Only
+ * overlapping topology roots can give one file both a durable and a journal membership.
+ */
+function documentZone(
+  memberships: CorpusMembership[],
+  journalKinds: ReadonlySet<string>,
+): CorpusZone {
+  return memberships.some((membership) => journalKinds.has(membership))
+    ? "journal"
+    : "durable";
+}
+
 function expectedId(memberships: CorpusMembership[], id: string): boolean {
   return memberships.some((membership) => {
     if (membership === "spec") return /^\d{3,}-[a-z0-9][a-z0-9-]*$/i.test(id);
@@ -450,7 +465,11 @@ export function loadKnowledgeProjectFromConfiguration(
     for (const [kind, path] of Object.entries(topology.records)) {
       discoverMarkdownRoot(path, kind, projectRoot, candidates, diagnostics);
     }
+    for (const [kind, path] of Object.entries(topology.journal ?? {})) {
+      discoverMarkdownRoot(path, kind, projectRoot, candidates, diagnostics);
+    }
   }
+  const journalKinds = new Set(Object.keys(topology?.journal ?? {}));
 
   for (const realPath of candidates.keys()) artifactCandidates.delete(realPath);
 
@@ -459,6 +478,7 @@ export function loadKnowledgeProjectFromConfiguration(
     .sort((left, right) => left.path.localeCompare(right.path))
     .map((candidate) => {
       const memberships = sortedMemberships(candidate.memberships);
+      const zone = documentZone(memberships, journalKinds);
       const source = readFileSync(candidate.realPath, "utf8");
       const documentDiagnostics: KnowledgeDiagnostic[] = [];
       if (candidate.formats.size > 1) {
@@ -496,6 +516,7 @@ export function loadKnowledgeProjectFromConfiguration(
           path: candidate.path,
           format,
           memberships,
+          zone,
           ...(parsed.id !== undefined && { id: parsed.id }),
           ...(parsed.title !== undefined && { title: parsed.title }),
           label: displayLabel(parsed.metadata, parsed.title, parsed.id, candidate.path),
@@ -533,6 +554,7 @@ export function loadKnowledgeProjectFromConfiguration(
         path: candidate.path,
         format,
         memberships,
+        zone,
         ...(id !== undefined && { id }),
         ...(parsed.title !== undefined && { title: parsed.title }),
         label: displayLabel(parsed.metadata, parsed.title, id, candidate.path),
@@ -653,8 +675,40 @@ export function loadKnowledgeProjectFromConfiguration(
   };
 }
 
+/**
+ * Appends rule diagnostics to their documents and to the project diagnostics that
+ * aggregate them.
+ */
+export function appendDocumentDiagnostics(
+  project: KnowledgeProject,
+  additions: ReadonlyMap<CanonicalDocument, KnowledgeDiagnostic[]>,
+): void {
+  for (const document of project.documents) {
+    const diagnostics = additions.get(document);
+    if (!diagnostics) continue;
+    document.diagnostics.push(...diagnostics);
+    project.diagnostics.push(...diagnostics);
+  }
+}
+
+/** Loads one project alone; journal citations are checked within that project. */
 export function loadKnowledgeProject(projectPath: string): KnowledgeProject {
-  return loadKnowledgeProjectFromConfiguration(
+  const project = loadKnowledgeProjectFromConfiguration(
     readRelicProjectConfiguration(projectPath),
   );
+  const byPath = new Map(project.documents.map((document) => [document.path, document]));
+  appendDocumentDiagnostics(
+    project,
+    journalCitationDiagnostics(project.documents.map((document) => ({
+      document,
+      owner: "root",
+      linkTargets: document.links.flatMap((link) => {
+        const target = link.status === "canonical" && link.targetPath
+          ? byPath.get(link.targetPath)
+          : undefined;
+        return target ? [{ document: target, owner: "root" }] : [];
+      }),
+    }))),
+  );
+  return project;
 }

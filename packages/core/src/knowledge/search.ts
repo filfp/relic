@@ -79,6 +79,7 @@ function searchDocument(
     label: document.label,
     ...(document.id !== undefined && { id: document.id }),
     memberships: document.memberships,
+    zone: document.zone,
     metadata: document.metadata,
     links: document.links,
     backlinks: document.backlinks,

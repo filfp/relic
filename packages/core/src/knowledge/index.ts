@@ -37,6 +37,7 @@ export {
 export type {
   CanonicalDocument,
   CorpusMembership,
+  CorpusZone,
   DiagnosticSeverity,
   DocumentFormat,
   FederatedArtifact,

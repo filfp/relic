@@ -6,6 +6,7 @@ proposed write needs a concrete destination.
 ## Contents
 
 - Follow the Project Topology — reading the owning project's destinations
+- Respect the Two Zones — durable knowledge apart from the journal of the work
 - Choose the Smallest Useful Identity — specs, shared knowledge, and record kinds
 - Allocate a Number Without State — deriving the next identity from current topology
 - Author the Web — ordinary relative links, and what never becomes a graph edge
@@ -29,6 +30,15 @@ topology:
     epic: docs/epics
 ```
 
+`specs` and `shared` are required. `records` and an optional `journal` map are each
+optional, and both declare record kinds the same way:
+
+```yaml
+  journal:
+    plan: docs/plans
+    ticket: docs/tickets
+```
+
 The configuration is not a knowledge document. In addition to local topology it may
 declare explicit `federation.members`; federation does not replace or merge any member's
 topology. Every corpus root is project-owned. Do not assume the example paths, reject
@@ -38,6 +48,31 @@ from the current locations.
 When an authorized change spans federated projects, read each owning project's
 `relic.yaml` and instructions before writing there. Do not redirect a member record into
 the selected root merely because the root can consult it.
+
+## Respect the Two Zones
+
+Every canonical document belongs to one of two zones, decided by the topology:
+
+- **Durable**: specifications, shared documents, and `topology.records` kinds. They
+  describe the product as it is now: its rules, conventions, contracts, and the reasons
+  behind its decisions.
+- **Journal**: `topology.journal` kinds. They document the work: how something is being
+  done, how it was split, where it started. They stay searchable and linkable for as long
+  as they exist.
+
+The project decides which kinds go in each zone, or whether it keeps a journal at all;
+do not propose moving a kind between zones unless the developer raises it.
+
+When a journal exists, a durable document never depends on it. `relic verify` reports a
+durable document that links to a journal document or contains an existing journal
+document's ID anywhere in its text, code blocks and quotations included. When durable
+knowledge came out of journal work, state the rule, decision, or reason itself in the
+durable document instead of pointing at the plan or ticket that produced it. Journal
+documents may cite anything.
+
+Dates and words such as "now" or "previously" are not checked. Whether prose describes
+the present is a judgment: write durable documents as the current state, and leave the
+story of how it got there to the journal and to Git.
 
 ## Choose the Smallest Useful Identity
 
@@ -56,9 +91,10 @@ the selected root merely because the root can consult it.
   implementation boundary.
 
 These are common meanings, not a closed taxonomy. Every lowercase key under
-`topology.records` declares another record kind whose identity prefix is the uppercase
-key. Follow project-owned definitions, authorship, and lifecycle rules when they exist;
-Relic does not infer ownership or make a record append-only.
+`topology.records` or `topology.journal` declares another record kind whose identity
+prefix is the uppercase key. A kind is declared in one zone only. Follow project-owned
+definitions, authorship, and lifecycle rules when they exist; Relic does not infer
+ownership or make a record append-only.
 
 These are peer nodes in a knowledge web, not a hierarchy. Specifications and EPICs are
 common entry points because they aggregate context. No kind owns another document.

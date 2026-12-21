@@ -74,6 +74,13 @@ projects may add or omit kinds without a Relic code change. Shared knowledge and
 records are Markdown. Every canonical specification is one typed HTML document; other
 files in its folder are searchable artifacts rather than canonical knowledge.
 
+An optional `journal` map declares record kinds the same way as `records`, for the
+work that produces knowledge, such as plans or tickets. Journal documents are searched,
+linked, and served like any other record. Specs, shared documents, and `records` kinds
+are durable: they describe the product as it is now, and `relic verify` reports a
+durable document that links to a journal document or names an existing journal ID.
+Which kinds go in each zone is the project's choice.
+
 Documents form a web through ordinary repository-relative links. They are
 living records: update the current document when the project's present
 knowledge changes and use Git when historical recovery is needed.

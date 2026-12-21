@@ -76,31 +76,33 @@ function validateTopologyPath(
   return value.replace(/^\.\//, "").replace(/\/+$/, "");
 }
 
-function readTopology(
-  metadata: Record<string, unknown>,
+type RecordZoneKey = "records" | "journal";
+
+function readRecordKinds(
+  raw: Record<string, unknown>,
+  zone: RecordZoneKey,
   projectRoot: string,
   diagnostics: KnowledgeDiagnostic[],
-): KnowledgeTopology | undefined {
-  const raw = metadata.topology;
-  if (!isRecord(raw) || !isRecord(raw.records)) {
+  declaredElsewhere: ReadonlySet<string> = new Set(),
+): Record<string, string> {
+  const kinds: Record<string, string> = {};
+  if (!(zone in raw) || raw[zone] === null) return kinds;
+  const value = raw[zone];
+  if (!isRecord(value)) {
     diagnostics.push({
       code: "invalid-topology",
       severity: "error",
-      message: "relic.yaml requires topology with specs, shared, and records",
+      message: `topology.${zone} must be a mapping of record kinds to repository-relative paths`,
       path: "relic.yaml",
     });
-    return undefined;
+    return kinds;
   }
-
-  const specs = validateTopologyPath(raw.specs, "specs", projectRoot, diagnostics);
-  const shared = validateTopologyPath(raw.shared, "shared", projectRoot, diagnostics);
-  const records: Record<string, string> = {};
-  for (const [kind, value] of Object.entries(raw.records)) {
+  for (const [kind, path] of Object.entries(value)) {
     if (RESERVED_RECORD_KINDS.has(kind)) {
       diagnostics.push({
         code: "invalid-record-kind",
         severity: "error",
-        message: `topology.records key "${kind}" is reserved; use a project-defined record prefix`,
+        message: `topology.${zone} key "${kind}" is reserved; use a project-defined record prefix`,
         path: "relic.yaml",
       });
       continue;
@@ -109,21 +111,58 @@ function readTopology(
       diagnostics.push({
         code: "invalid-record-kind",
         severity: "error",
-        message: `topology.records key "${kind}" must start with a lowercase letter and contain only lowercase letters, digits, and single hyphens between segments`,
+        message: `topology.${zone} key "${kind}" must start with a lowercase letter and contain only lowercase letters, digits, and single hyphens between segments`,
         path: "relic.yaml",
       });
       continue;
     }
-    const path = validateTopologyPath(
-      value,
-      `records.${kind}`,
+    if (declaredElsewhere.has(kind)) {
+      diagnostics.push({
+        code: "invalid-record-kind",
+        severity: "error",
+        message: `topology.${zone} key "${kind}" is also declared in topology.records; declare each record kind in one zone`,
+        path: "relic.yaml",
+      });
+      continue;
+    }
+    const validated = validateTopologyPath(
+      path,
+      `${zone}.${kind}`,
       projectRoot,
       diagnostics,
     );
-    if (path) records[kind] = path;
+    if (validated) kinds[kind] = validated;
   }
+  return kinds;
+}
+
+function readTopology(
+  metadata: Record<string, unknown>,
+  projectRoot: string,
+  diagnostics: KnowledgeDiagnostic[],
+): KnowledgeTopology | undefined {
+  const raw = metadata.topology;
+  if (!isRecord(raw)) {
+    diagnostics.push({
+      code: "invalid-topology",
+      severity: "error",
+      message: "relic.yaml requires topology with specs and shared",
+      path: "relic.yaml",
+    });
+    return undefined;
+  }
+
+  const specs = validateTopologyPath(raw.specs, "specs", projectRoot, diagnostics);
+  const shared = validateTopologyPath(raw.shared, "shared", projectRoot, diagnostics);
+  const records = readRecordKinds(raw, "records", projectRoot, diagnostics);
+  const declaredRecords = isRecord(raw.records)
+    ? new Set(Object.keys(raw.records))
+    : new Set<string>();
+  const journal = "journal" in raw && raw.journal !== null
+    ? readRecordKinds(raw, "journal", projectRoot, diagnostics, declaredRecords)
+    : undefined;
   if (!specs || !shared) return undefined;
-  return { specs, shared, records };
+  return { specs, shared, records, ...(journal !== undefined && { journal }) };
 }
 
 function invalidFederationMember(

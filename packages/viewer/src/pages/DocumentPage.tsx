@@ -95,6 +95,7 @@ export function DocumentPage({ path, project }: { path: string; project?: string
           {document.id && <Chip color="blue">{document.id}</Chip>}
           <ProjectChip address={documentProject} />
           {document.memberships.map((membership) => <Chip key={membership}>{membership}</Chip>)}
+          {document.zone === "journal" && <Chip color="purple">journal</Chip>}
         </div>
       </div>
 

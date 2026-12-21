@@ -5,8 +5,8 @@ id: SHARED-knowledge-model
 # Relic knowledge model
 
 Each selected project's root relic.yaml is its single topology authority. Its required
-topology contains the specification root, shared root, and a map of project-declared
-record prefixes to Markdown roots. Federation adds an optional
+topology contains the specification root and shared root, and optional `records` and
+`journal` maps of project-declared record prefixes to Markdown roots. Federation adds an optional
 sibling federation map of explicitly selected Relic projects. The file is configuration,
 not a canonical document. No engine registry, ID counter, manifest, session file, or
 hidden state participates in knowledge discovery.
@@ -17,6 +17,12 @@ key defines the corresponding uppercase numbered identity prefix, so `br` accept
 `BR-001` and a project-defined `risk` accepts `RISK-001`. Definitions, authorship, and
 lifecycle remain project-owned metadata and governance.
 
+Specs, shared documents, and `records` kinds are durable knowledge: they describe the
+product as it is now. `journal` kinds hold the work that produces it, such as plans or
+tickets. Journal documents are canonical, searchable, and linkable like any record, but a
+durable document cannot cite one by link or by ID; verify reports each such citation.
+Which kinds belong to each zone is the project's choice.
+
 Specifications remain durable anchors for system and feature knowledge without imposing
 a specification-driven workflow. Notes, postmortems, incidents, runbooks, discussions,
 and compound kinds such as `backend-postmortem` remain ordinary project-declared records.
@@ -24,7 +30,7 @@ and compound kinds such as `backend-postmortem` remain ordinary project-declared
 Canonical nodes are:
 
 - one semantic index.html inside each numbered specification folder;
-- Markdown documents recursively found under declared shared and record roots.
+- Markdown documents recursively found under declared shared, record, and journal roots.
 
 Both canonical grammars read HTML through one allowlisted semantic vocabulary. A
 Markdown record may embed the standard subset, including a disclosure that keeps a long

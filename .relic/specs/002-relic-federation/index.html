@@ -75,8 +75,8 @@
   <section>
     <h2>Configuration</h2>
     <p>
-      A project's <code>topology</code> continues to declare its required specification,
-      shared, and record roots. The optional sibling <code>federation</code> object composes
+      A project's <code>topology</code> continues to declare its required specification
+      and shared roots and its optional durable and journal record kinds. The optional sibling <code>federation</code> object composes
       independent Relic projects without turning them into corpus roots. When an
       explicitly reached member declares its own federation, traversal continues through
       that member's explicit declarations.
@@ -123,6 +123,7 @@ federation:
     </p>
     <ul>
       <li>A member's <code>relic.yaml</code> alone defines that member's roots and record kinds.</li>
+      <li>A member's journal kinds are loaded and composed like its durable record kinds; search, links, identities, and diagnostics treat them alike.</li>
       <li>A member's federation declarations remain part of its boundary when another project composes it.</li>
       <li>Federation membership does not transfer document or governance ownership to the root.</li>
       <li>Root knowledge has no automatic semantic precedence over member knowledge.</li>
@@ -174,7 +175,7 @@ federation:
         </tr>
         <tr>
           <td><code>relic verify</code></td>
-          <td>Report every read-model warning and error, including a member-authored relative link that leaves its own project boundary, and fail the gate without rewriting or federating that link.</td>
+          <td>Report every read-model warning and error, including a member-authored relative link that leaves its own project boundary, and fail the gate without rewriting or federating that link. Every reached project's durable documents are checked against every journal document and journal ID in the selected view, so journal citations follow the selected root.</td>
         </tr>
       </tbody>
     </table>

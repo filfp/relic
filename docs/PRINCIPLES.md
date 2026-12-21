@@ -53,7 +53,7 @@ submodule. Relic follows those paths without owning the external repository or r
 a `.relic` directory.
 
 Record kinds are declared by the project as lowercase identity prefixes mapped to
-Markdown roots. Relic may provide conventional defaults, but its core does not own a
+Markdown roots, in the durable `records` map or the `journal` map. Relic may provide conventional defaults, but its core does not own a
 closed FR/NFR/ADR/EPIC taxonomy. A declared `br`, `gl`, `risk`, or other kind is read by
 the same deterministic path without adding parser branches or lifecycle rules.
 

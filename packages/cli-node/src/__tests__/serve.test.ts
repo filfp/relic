@@ -152,6 +152,45 @@ describe("Relic 2.0 read-only viewer API", () => {
     });
   });
 
+  test("serializes the journal topology, document zones, and journal citations", () => {
+    const journalFixture = join(
+      import.meta.dir,
+      "../../../core/src/__fixtures__/journal-project",
+    );
+    const body = federatedJson<{
+      topology: { records: Record<string, string>; journal?: Record<string, string> };
+      documents: Array<{ path: string; zone: string }>;
+      diagnostics: Array<{ code: string; path?: string }>;
+    }>(journalFixture, "/api/project");
+
+    expect(body.topology.journal).toEqual({ plan: "docs/plans", ticket: "docs/tickets" });
+    expect(body.documents.map((item) => [item.path, item.zone])).toContainEqual([
+      "docs/plans/PLAN-009-rollout.md",
+      "journal",
+    ]);
+    expect(body.documents.map((item) => [item.path, item.zone])).toContainEqual([
+      "docs/specs/001-checkout/index.html",
+      "durable",
+    ]);
+    expect(body.diagnostics.filter((item) => item.code === "durable-cites-journal")
+      .map((item) => item.path)).toEqual([
+      "docs/decisions/ADR-001-rounding.md",
+      "docs/shared/SHARED-glossary.md",
+      "docs/specs/001-checkout/index.html",
+    ]);
+
+    const document = federatedJson<{
+      document: { zone: string; diagnostics: Array<{ code: string }> };
+    }>(
+      journalFixture,
+      `/api/document?path=${encodeURIComponent("docs/specs/001-checkout/index.html")}`,
+    );
+    expect(document.document.zone).toBe("durable");
+    expect(document.document.diagnostics.map((item) => item.code)).toContain(
+      "durable-cites-journal",
+    );
+  });
+
   test("addresses documents by path with relations and spec artifacts", () => {
     const path = encodeURIComponent("knowledge/specs/001-auth/index.html");
     const body = json<{

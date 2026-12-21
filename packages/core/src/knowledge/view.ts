@@ -8,6 +8,7 @@ import { searchFederatedKnowledge, searchKnowledge } from "./search.ts";
 import type {
   CanonicalDocument,
   CorpusMembership,
+  CorpusZone,
   DocumentFormat,
   FederatedArtifact,
   FederatedDocument,
@@ -30,6 +31,7 @@ export interface KnowledgeDocumentSummary {
   path: string;
   format: DocumentFormat;
   memberships: CorpusMembership[];
+  zone: CorpusZone;
   id?: string;
   label: string;
   metadata: Record<string, unknown>;
@@ -140,6 +142,7 @@ function documentSummary(document: CanonicalDocument): KnowledgeDocumentSummary 
     path: document.path,
     format: document.format,
     memberships: document.memberships,
+    zone: document.zone,
     ...(document.id !== undefined && { id: document.id }),
     label: document.label,
     metadata: document.metadata,

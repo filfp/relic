@@ -73,6 +73,9 @@
       <li>Every specification has one canonical semantic <code>index.html</code>.</li>
       <li>Shared documents and typed records are canonical Markdown with only <code>id</code> required.</li>
       <li>Record prefixes and roots come from topology; common kinds include FR, NFR, ADR, BR, GL, and EPIC.</li>
+      <li>Topology requires <code>specs</code> and <code>shared</code>; the <code>records</code> and <code>journal</code> maps of record kinds are each optional, and a kind is declared in only one of them.</li>
+      <li>Specs, shared documents, and <code>records</code> kinds are durable: they describe the product as it is now. <code>journal</code> kinds document the work that produces knowledge. Both zones are canonical corpus, searched, linked, and composed alike.</li>
+      <li>A durable document cannot cite a journal document, by a link or by an existing journal ID in its text; <code>relic verify</code> reports each citation as an error.</li>
       <li>Other files inside a spec folder are searchable artifacts, not graph nodes.</li>
       <li>Ordinary relative links create a peer-to-peer web and derived backlinks.</li>
       <li>Statuses, metadata, and project governance remain project-defined.</li>
@@ -101,9 +104,10 @@
   <section>
     <h2>Read and safety model</h2>
     <p>
-      One core read model feeds CLI search, the local API, and the frontend. Malformed,
-      disconnected, duplicated, or broken knowledge remains visible with localized
-      diagnostics whenever it can be read safely.
+      One core read model feeds CLI search, the local API, and the frontend. It records
+      each document's zone, and the API serializes it. Malformed, disconnected,
+      duplicated, or broken knowledge remains visible with localized diagnostics
+      whenever it can be read safely.
     </p>
     <p>
       Canonical HTML is converted to an allowlisted semantic AST. Active content never
@@ -124,7 +128,6 @@
       <li><a href="../../records/requirements/non-functional/NFR-002-safe-consultability.md">NFR-002 safe consultability</a></li>
       <li><a href="../../records/decisions/ADR-001-skill-first-stateless-architecture.md">ADR-001 skill-first architecture</a></li>
       <li><a href="../../records/decisions/ADR-002-topology-and-relative-links.md">ADR-002 topology and links</a></li>
-      <li><a href="../../records/epics/EPIC-001-relic-2-release.md">EPIC-001 Relic 2.0 release</a></li>
       <li><a href="../002-relic-federation/index.html">Accepted federation extension</a></li>
     </ul>
   </section>

@@ -38,6 +38,52 @@ diagnostics without traversal. No project can declare itself as a member. Federa
 parsing and local topology parsing remain isolated whenever a reached YAML is safe and
 structurally readable.
 
+## Durable knowledge and the journal
+
+`topology` requires `specs` and `shared`. Its `records` and `journal` maps are each
+optional, and both declare project-defined record kinds the same way: a lowercase key
+that is not reserved, mapped to a contained Markdown root, with document identities whose
+prefix is the uppercase key. A kind is declared in one map only; an absent map declares
+no kinds. A project may declare only `journal`.
+
+The topology divides the canonical corpus into two zones that differ only in how their
+documents age:
+
+- **Durable:** specs, shared documents, and `records` kinds. They describe the product as
+  it is now.
+- **Journal:** `journal` kinds. They document the work that produces knowledge: how
+  something is being done, how it was split, where it started.
+
+Both zones are canonical corpus, as opposed to spec artifacts. Search, links, backlinks,
+identities, duplicate-ID detection, and federation composition treat journal documents
+exactly like records, and search does not weigh the zone. The read model records each
+document's zone and the HTTP API serializes it. Only `specs` and `shared` are always
+durable.
+
+A durable document cannot cite a journal document. A citation is an ordinary link that
+resolves to a journal document, or an existing journal document's ID anywhere in the
+durable document's source text, code blocks and quotations included, matched as a whole
+word with its exact spelling. Only IDs of journal documents that exist are matched, so a
+generic example matches nothing and a longer identity never matches a shorter one. Spec
+artifacts are not documents and are not scanned. A document naming its own identity does
+not cite itself. Journal documents may cite durable and journal documents freely, and
+durable documents may cite each other.
+
+Each citation is a `durable-cites-journal` error. Its message states what happened
+without prescribing where the content should go, because the topology belongs to the
+project. The rule runs over the composed read model: every reached project's durable
+documents are checked against every journal document and ID in the selected view,
+whichever project owns them, so the diagnostics follow the selected root like the rest
+of the read model.
+
+Declaring `journal` is the opt-in. There is no severity setting, exception marker, date or
+temporal-word check, or required kind. A durable document never needs a journal
+citation: when the reason for a decision matters, the decision states the reason itself.
+Whether prose describes the present is a judgment left to authors and the skill.
+Projects without `journal` behave as if the zone did not exist.
+
+## Links and maintenance
+
 Canonical documents remain peer nodes. Ordinary project-relative links create graph
 edges and derived backlinks; IDs are catalog identities, not a custom link protocol.
 In a composed view, an ancestor document may link through an ordinary contained path to
