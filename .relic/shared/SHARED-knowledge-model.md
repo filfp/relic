@@ -23,6 +23,13 @@ tickets. Journal documents are canonical, searchable, and linkable like any reco
 durable document cannot cite one by link or by ID; verify reports each such citation.
 Which kinds belong to each zone is the project's choice.
 
+Code and the other files of the project are durable too: they run for as long as the
+rule they implement holds. Verify therefore applies the journal rule to spec artifacts
+and to the project files Git lists outside the corpus, reports their relative paths into
+a corpus root that do not exist as broken links, and lists, as information that never
+fails the gate, every token shaped like a declared kind's ID that no document in the view
+has. Search, serve, and the viewer never read project files.
+
 Specifications remain durable anchors for system and feature knowledge without imposing
 a specification-driven workflow. Notes, postmortems, incidents, runbooks, discussions,
 and compound kinds such as `backend-postmortem` remain ordinary project-declared records.

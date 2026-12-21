@@ -110,8 +110,9 @@ natural boundary:
 2. Prefer updating that document over creating duplicate knowledge.
 3. Suggest a new specification, shared document, or project-declared record only when
    the knowledge has a useful independent identity. Common records include FR, NFR,
-   ADR, BR, GL, and EPIC. When the topology declares a `journal`, durable documents
-   state their content without citing journal documents.
+   ADR, BR, GL, and EPIC. When the topology declares a `journal`, durable documents,
+   code, spec artifacts, and agent instruction files state their content or cite
+   durable knowledge, never journal documents.
 4. Do not repeat a declined suggestion without new evidence.
 
 Using Relic as context creates no documentation obligation. Investigations, discarded

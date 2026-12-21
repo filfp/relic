@@ -70,6 +70,16 @@ knowledge came out of journal work, state the rule, decision, or reason itself i
 durable document instead of pointing at the plan or ticket that produced it. Journal
 documents may cite anything.
 
+The same holds outside the corpus. Code, tests, scripts, spec artifacts, and agent
+instruction files are durable: they exist for as long as the rule they implement holds.
+When one of them cites knowledge, in a comment, a docstring, a test name, or a link, it
+cites the specification, shared document, or record that states the rule, never the
+plan or ticket that produced it. `relic verify` reports a project file or spec artifact
+that contains an existing journal ID or links to a journal document, a link from one
+into the corpus that does not exist, and, as information only, an ID shaped like a
+declared kind that matches no document. Treat that information as a question for the
+developer: a typo, a removed document, or a deliberate example.
+
 Dates and words such as "now" or "previously" are not checked. Whether prose describes
 the present is a judgment: write durable documents as the current state, and leave the
 story of how it got there to the journal and to Git.
@@ -118,7 +128,7 @@ Canonical identities are case-insensitive:
 - architecture decision: `ADR-001`;
 - business rule: `BR-001`;
 - glossary entry: `GL-001`;
-- implementation epic: `EPIC-001`;
+- implementation epic: `EPIC-042`;
 - project-declared `risk` record: `RISK-001`;
 - shared knowledge: `SHARED-auth-api`.
 

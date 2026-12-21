@@ -76,7 +76,8 @@
       <li>Topology requires <code>specs</code> and <code>shared</code>; the <code>records</code> and <code>journal</code> maps of record kinds are each optional, and a kind is declared in only one of them.</li>
       <li>Specs, shared documents, and <code>records</code> kinds are durable: they describe the product as it is now. <code>journal</code> kinds document the work that produces knowledge. Both zones are canonical corpus, searched, linked, and composed alike.</li>
       <li>A durable document cannot cite a journal document, by a link or by an existing journal ID in its text; <code>relic verify</code> reports each citation as an error.</li>
-      <li>Other files inside a spec folder are searchable artifacts, not graph nodes.</li>
+      <li>Other files inside a spec folder are searchable artifacts, not graph nodes. Text artifacts are durable: they may not cite the journal either.</li>
+      <li>Code and the other files Git lists outside the corpus are durable too. <code>relic verify</code>, and only verify, reads them: a journal ID or a relative link to a journal document in one is an error, a relative path from one into a corpus root that does not exist is a broken link, and a token shaped like a declared kind's ID (uppercase prefix, accepted suffix) that matches no document in the view is an <code>unresolved-citation</code> info diagnostic. Info diagnostics are listed and never fail verify.</li>
       <li>Ordinary relative links create a peer-to-peer web and derived backlinks.</li>
       <li>Statuses, metadata, and project governance remain project-defined.</li>
       <li>Git retains superseded history; active Relic knowledge describes the current frontier.</li>

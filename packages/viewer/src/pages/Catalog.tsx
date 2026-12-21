@@ -14,6 +14,7 @@ import {
 } from "../api";
 import { catalogGroups, membershipOptions, type CatalogGroup } from "../catalog";
 import { Callout, Chip } from "../components/bits";
+import { DiagnosticChips } from "../components/DiagnosticList";
 import { ProjectChip } from "../components/ProjectChip";
 
 function addressOf(value: DocumentSummary | SearchResult): ProjectAddress | undefined {
@@ -40,9 +41,7 @@ function CatalogItem({ document }: { document: DocumentSummary }) {
         <span className="subtle">
           {document.outgoing} outgoing · {document.backlinks} backlinks
         </span>
-        {document.diagnostics.length > 0 && (
-          <Chip color="amber">{document.diagnostics.length} diagnostic(s)</Chip>
-        )}
+        <DiagnosticChips diagnostics={document.diagnostics} />
       </div>
     </a>
   );

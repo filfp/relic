@@ -175,7 +175,7 @@ federation:
         </tr>
         <tr>
           <td><code>relic verify</code></td>
-          <td>Report every read-model warning and error, including a member-authored relative link that leaves its own project boundary, and fail the gate without rewriting or federating that link. Every reached project's durable documents are checked against every journal document and journal ID in the selected view, so journal citations follow the selected root.</td>
+          <td>Report every read-model warning and error, including a member-authored relative link that leaves its own project boundary, and fail the gate without rewriting or federating that link. Every reached project's durable documents, spec artifacts, and Git-listed project files are checked against every journal document and journal ID in the selected view, and audited against every document ID and declared kind in it, so citations follow the selected root. Each project's files exclude the roots of the members inside it, which are checked as their own projects. Info diagnostics are listed without failing the gate.</td>
         </tr>
       </tbody>
     </table>

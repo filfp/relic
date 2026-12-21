@@ -12,7 +12,9 @@ import {
 } from "./config.ts";
 import { composeFederatedRelationships } from "./relationships.ts";
 import { journalCitationDiagnostics } from "./journal.ts";
+import { corpusCitationDiagnostics } from "./citations.ts";
 import {
+  appendArtifactDiagnostics,
   appendDocumentDiagnostics,
   loadKnowledgeProjectFromConfiguration,
 } from "./read-model.ts";
@@ -161,6 +163,23 @@ function applyJournalCitationRule(
     }),
   })));
   for (const node of projects) appendDocumentDiagnostics(node.knowledge, additions);
+}
+
+/**
+ * Runs the corpus citation rules over the composed view: documents and spec artifacts of
+ * each reached project are audited against every document ID in the view, and spec
+ * artifacts against every journal document.
+ */
+function applyCorpusCitationRules(projects: FederationProjectNode[]): void {
+  const citations = corpusCitationDiagnostics(projects.map((node) => ({
+    owner: node.address.join("/"),
+    projectRoot: node.projectRoot,
+    knowledge: node.knowledge,
+  })));
+  for (const node of projects) {
+    appendDocumentDiagnostics(node.knowledge, citations.documents);
+    appendArtifactDiagnostics(node.knowledge, citations.artifacts);
+  }
 }
 
 export function loadFederatedKnowledgeProject(
@@ -327,6 +346,7 @@ export function loadFederatedKnowledgeProject(
     new Map(projects.map((node) => [node.address.join("/"), node.projectRoot])),
   );
   applyJournalCitationRule(projects, documents);
+  applyCorpusCitationRules(projects);
   return {
     projects,
     edges,

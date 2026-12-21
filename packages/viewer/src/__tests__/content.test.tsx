@@ -19,6 +19,7 @@ import {
 } from "../api";
 import { catalogGroups, membershipOptions } from "../catalog";
 import { Callout } from "../components/bits";
+import { DiagnosticChips, DiagnosticList } from "../components/DiagnosticList";
 import { Flow } from "../components/Flow";
 import { Fragment } from "../components/Fragment";
 import { KnowledgeAnchor } from "../components/KnowledgeAnchor";
@@ -511,5 +512,24 @@ describe("Relic viewer content rendering", () => {
   test("keeps unknown callout kinds visually neutral", () => {
     expect(renderToStaticMarkup(<Callout type="project-specific">Readable</Callout>))
       .toContain("rl-callout neutral");
+  });
+
+  test("keeps info diagnostics visually distinct from issues", () => {
+    const diagnostics = [
+      { code: "durable-cites-journal", severity: "error" as const, message: "Cites the journal" },
+      { code: "broken-link", severity: "warning" as const, message: "Missing path" },
+      { code: "unresolved-citation", severity: "info" as const, message: "Names nothing" },
+    ];
+
+    const chips = renderToStaticMarkup(<DiagnosticChips diagnostics={diagnostics} />);
+    expect(chips).toContain('<span class="rl-chip tone-red">2 issues</span>');
+    expect(chips).toContain('<span class="rl-chip tone-slate">1 info</span>');
+    expect(renderToStaticMarkup(<DiagnosticChips diagnostics={diagnostics.slice(2)} />))
+      .toBe('<span class="rl-chip tone-slate">1 info</span>');
+
+    const list = renderToStaticMarkup(<DiagnosticList diagnostics={diagnostics} />);
+    expect(list).toContain("rl-callout risk");
+    expect(list).toContain("rl-callout warn");
+    expect(list).toContain("rl-callout info");
   });
 });

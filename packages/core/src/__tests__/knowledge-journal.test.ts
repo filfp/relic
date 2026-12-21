@@ -272,6 +272,13 @@ describe("durable-cites-journal", () => {
           "001-checkout cites PLAN-009, a journal document; durable documents describe the current product and cannot depend on the journal.",
         path: "docs/specs/001-checkout/index.html",
       },
+      {
+        code: "durable-cites-journal",
+        severity: "error",
+        message:
+          "docs/specs/001-checkout/rollout-notes.md cites PLAN-009, a journal document; project files and spec artifacts are durable and cannot depend on the journal.",
+        path: "docs/specs/001-checkout/rollout-notes.md",
+      },
     ]);
     const spec = project.documents.find((document) => document.id === "001-checkout")!;
     expect(spec.diagnostics.map((item) => item.code)).toContain("durable-cites-journal");

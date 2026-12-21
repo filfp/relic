@@ -46,6 +46,15 @@ search returns matching knowledge without maintenance diagnostics. The warning d
 reinterpret an unsafe protocol, malformed URL encoding, or root-authored link as an
 outbound federation link.
 
+Verify is the only operation that reads project files outside the corpus, and it reads
+them inside a fixed boundary. The CLI asks Git for each reached project's file list by
+running `git ls-files` with an argument array, never a shell string, read-only, with
+the filesystem monitor disabled; core never spawns a process. Core reads only paths from
+that list that are relative, contain no `..` segment, resolve inside the project root,
+and stay inside it after symbolic links are resolved; it skips directories, binary files,
+files over 1 MiB, the project's corpus roots, and the roots of federation members inside
+it. Search, serve, and the viewer never read project files, and verify never writes one.
+
 See the [knowledge model](../../../shared/SHARED-knowledge-model.md),
 [read-only access](../functional/FR-002-read-only-knowledge-access.md),
 [shared safe HTML vocabulary](../../decisions/ADR-003-shared-safe-html-vocabulary.md),
