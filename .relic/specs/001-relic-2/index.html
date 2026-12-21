@@ -100,6 +100,13 @@
       the applicable topology root. Relic keeps no counter, lock, reservation,
       tombstone, session, manifest, or desired-state engine registry.
     </p>
+    <p>
+      A specification's identity is its folder name, such as <code>001-relic-2</code>. It
+      may also be cited, and searched, as the alias <code>SPEC-001</code>: the spec in the
+      view whose folder name starts with exactly those digits and a hyphen. The alias is
+      not a second identity, resolves only when one spec has that number, and
+      <code>verify</code> reports an unknown or ambiguous alias as information.
+    </p>
   </section>
 
   <section>

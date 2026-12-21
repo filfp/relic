@@ -1,4 +1,5 @@
 import { compareProjectAddress, compareText } from "./address.ts";
+import { resolveSpecAlias } from "./identity.ts";
 import {
   hasStructuralFilters,
   matchesFilters,
@@ -43,8 +44,28 @@ function tokenMatch(haystack: string, tokens: string[]): boolean {
   return tokens.every((token) => haystack.includes(token));
 }
 
-function prepareQuery(query: string): PreparedQuery | undefined {
-  const normalized = normalize(query).trim();
+/**
+ * A `SPEC-<digits>` word that resolves to exactly one spec of the view is searched as that
+ * spec's ID, so the alias finds what its folder name finds. Any other word, including an
+ * alias that matches no spec or several, stays literal text.
+ */
+function expandSpecAliases(query: string, specIds: readonly string[]): string {
+  return query.split(/(\s+)/).map((word) => {
+    const resolution = resolveSpecAlias(word, specIds);
+    return resolution?.status === "resolved" ? resolution.id : word;
+  }).join("");
+}
+
+function specIdsOf(documents: Iterable<CanonicalDocument>): string[] {
+  const ids: string[] = [];
+  for (const document of documents) {
+    if (document.id && document.memberships.includes("spec")) ids.push(document.id);
+  }
+  return ids;
+}
+
+function prepareQuery(query: string, specIds: readonly string[]): PreparedQuery | undefined {
+  const normalized = normalize(expandSpecAliases(query, specIds)).trim();
   if (normalized === "") return undefined;
   return {
     normalized,
@@ -123,7 +144,7 @@ export function searchKnowledge(
   query: string | undefined,
   filters?: KnowledgeSearchFilters,
 ): KnowledgeSearchResult[] {
-  const prepared = prepareQuery(query ?? "");
+  const prepared = prepareQuery(query ?? "", specIdsOf(project.documents));
   const filtered = hasStructuralFilters(filters);
   if (!prepared && !filtered) return [];
   const results: KnowledgeSearchResult[] = [];
@@ -150,7 +171,10 @@ export function searchFederatedKnowledge(
   query: string | undefined,
   filters?: KnowledgeSearchFilters,
 ): FederatedKnowledgeSearchResult[] {
-  const prepared = prepareQuery(query ?? "");
+  const prepared = prepareQuery(
+    query ?? "",
+    specIdsOf(aggregate.documents.map((item) => item.document)),
+  );
   const filtered = hasStructuralFilters(filters);
   if (!prepared && !filtered) return [];
   const results: FederatedKnowledgeSearchResult[] = [];

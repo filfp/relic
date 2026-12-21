@@ -80,6 +80,12 @@ into the corpus that does not exist, and, as information only, an ID shaped like
 declared kind that matches no document. Treat that information as a question for the
 developer: a typo, a removed document, or a deliberate example.
 
+When you cite knowledge, write the citation in a form Relic can resolve: the document's
+ID exactly as written (`ADR-009`, `SHARED-auth`), a specification's folder name
+(`027-browser`) or its alias (`SPEC-027`), or a relative path to it. Search finds those,
+and `relic verify` can tell when the shaped forms break. A paraphrase such as "spec 027"
+or "the browser decision" reads fine but is invisible to both.
+
 Dates and words such as "now" or "previously" are not checked. Whether prose describes
 the present is a judgment: write durable documents as the current state, and leave the
 story of how it got there to the journal and to Git.
