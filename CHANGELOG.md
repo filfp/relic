@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-12-21
+
 ### Added
 
 - `relic verify` checks citations outside the corpus. It reads the files Git lists for
