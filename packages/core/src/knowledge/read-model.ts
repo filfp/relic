@@ -19,6 +19,8 @@ import {
   type RelicProjectConfigurationRead,
 } from "./config.ts";
 import { parseSpecHtml } from "./html.ts";
+import { RECORD_ID_SUFFIX, SHARED_ID_SUFFIX } from "./identity.ts";
+import { corpusCitationDiagnostics } from "./citations.ts";
 import { journalCitationDiagnostics } from "./journal.ts";
 import { parseMarkdown } from "./markdown.ts";
 import type {
@@ -279,9 +281,8 @@ function documentZone(
 function expectedId(memberships: CorpusMembership[], id: string): boolean {
   return memberships.some((membership) => {
     if (membership === "spec") return /^\d{3,}-[a-z0-9][a-z0-9-]*$/i.test(id);
-    if (membership === "shared") return /^SHARED-[a-z0-9][a-z0-9-]*$/i.test(id);
-    // A record suffix is three or more letters or digits: sequential numbers or random draws.
-    return new RegExp(`^${membership}-[a-z0-9]{3,}$`, "i").test(id);
+    if (membership === "shared") return new RegExp(`^SHARED-${SHARED_ID_SUFFIX}$`, "i").test(id);
+    return new RegExp(`^${membership}-${RECORD_ID_SUFFIX}$`, "i").test(id);
   });
 }
 
@@ -691,11 +692,26 @@ export function appendDocumentDiagnostics(
   }
 }
 
+/**
+ * Appends rule diagnostics to their artifacts and to the project diagnostics that
+ * aggregate them.
+ */
+export function appendArtifactDiagnostics(
+  project: KnowledgeProject,
+  additions: ReadonlyMap<KnowledgeArtifact, KnowledgeDiagnostic[]>,
+): void {
+  for (const artifact of project.artifacts) {
+    const diagnostics = additions.get(artifact);
+    if (!diagnostics) continue;
+    artifact.diagnostics.push(...diagnostics);
+    project.diagnostics.push(...diagnostics);
+  }
+}
+
 /** Loads one project alone; journal citations are checked within that project. */
 export function loadKnowledgeProject(projectPath: string): KnowledgeProject {
-  const project = loadKnowledgeProjectFromConfiguration(
-    readRelicProjectConfiguration(projectPath),
-  );
+  const read = readRelicProjectConfiguration(projectPath);
+  const project = loadKnowledgeProjectFromConfiguration(read);
   const byPath = new Map(project.documents.map((document) => [document.path, document]));
   appendDocumentDiagnostics(
     project,
@@ -710,5 +726,12 @@ export function loadKnowledgeProject(projectPath: string): KnowledgeProject {
       }),
     }))),
   );
+  if (read.projectRoot) {
+    const citations = corpusCitationDiagnostics([
+      { owner: "root", projectRoot: read.projectRoot, knowledge: project },
+    ]);
+    appendDocumentDiagnostics(project, citations.documents);
+    appendArtifactDiagnostics(project, citations.artifacts);
+  }
   return project;
 }

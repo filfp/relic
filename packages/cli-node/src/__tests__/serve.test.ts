@@ -177,6 +177,7 @@ describe("Relic 2.0 read-only viewer API", () => {
       "docs/decisions/ADR-001-rounding.md",
       "docs/shared/SHARED-glossary.md",
       "docs/specs/001-checkout/index.html",
+      "docs/specs/001-checkout/rollout-notes.md",
     ]);
 
     const document = federatedJson<{

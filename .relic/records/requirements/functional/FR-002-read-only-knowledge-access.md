@@ -39,7 +39,13 @@ project boundary, including upward and cross-branch targets. The same diagnostic
 be present in the served read model and `relic verify` output, not in `relic search`.
 It must not label the root project's links, external URLs, or other unsafe link forms
 as federation outbound links. Any warning or error reported by `relic verify` makes
-that command exit unsuccessfully so a gate can require repair.
+that command exit unsuccessfully so a gate can require repair; info diagnostics are
+reported in its human and JSON output and never fail it.
+
+`relic verify` also reads the project files Git lists for each reached project and
+reports their journal citations, their relative paths into a corpus root that do not
+exist, and identity-shaped tokens that match no document. It is the only command that
+reads files outside the corpus; search and serve never do.
 
 No validation workflow, mode, record-generation, session, migration, or direct-model
 command belongs to the product. Verify is deterministic read-model inspection, not an

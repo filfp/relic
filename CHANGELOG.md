@@ -9,6 +9,37 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `relic verify` checks citations outside the corpus. It reads the files Git lists for
+  each reached project (tracked, or untracked and not ignored), minus the corpus roots and
+  the roots of federation members inside it, plus the text artifacts in spec folders.
+  Binary files and project files over 1 MiB are skipped. The CLI runs `git ls-files` with
+  an argument array; core only reads listed paths that stay inside the project root.
+- `durable-cites-journal` now covers project files and spec artifacts: an existing
+  journal ID (same whole-word, exact-spelling matching) or a relative path to a journal
+  document is an error.
+- `broken-link` now covers project files and spec artifacts, for relative paths that
+  point into a corpus root and do not exist. Other relative paths, such as imports, are
+  ignored.
+- `unresolved-citation`, an `info` diagnostic for documents, spec artifacts, and project
+  files that contain a token shaped like a declared `shared`, record, or journal kind's ID
+  (uppercase prefix, accepted suffix) that matches no document in the selected view.
+- `project-files-not-checked`, an `info` diagnostic, when a project is not in a Git
+  repository or Git cannot run.
+- The viewer counts issues and info separately in the catalog and shows artifact
+  diagnostics on the artifact page.
+- The skill's authoring guidance says code, artifacts, and agent instruction files cite
+  durable knowledge, never the journal.
+
+### Changed
+
+- `relic verify` lists `info` diagnostics, including `orphan-document`, in its human and
+  JSON output, and passes when every diagnostic is `info`. The human summary reads
+  `passed (0 issues, N info)`.
+- Search, serve, and the viewer do not read project files; spec artifact and document
+  citation diagnostics are part of the read model they already serve.
+
 ## [2.5.0] — 2026-12-21
 
 ### Added

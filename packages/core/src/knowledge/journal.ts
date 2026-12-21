@@ -11,22 +11,26 @@ export interface JournalRuleDocument {
 
 const WORD_CHARACTER = /[\p{L}\p{N}_]/u;
 
-function escapeRegExp(value: string): string {
+export function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Builds one alternation that matches any of `ids` literally, longest first. */
+export function literalIdPattern(ids: Iterable<string>): RegExp | null {
+  const sorted = [...new Set(ids)].sort((left, right) => right.length - left.length);
+  if (sorted.length === 0) return null;
+  return new RegExp(sorted.map(escapeRegExp).join("|"), "gu");
+}
+
 /**
- * Finds every whole-word, exact-spelling occurrence of a known journal ID in `text`.
- * A match may not touch a letter, digit, or underscore on either side, so `PLAN-0091`
- * does not contain `PLAN-009`.
+ * Finds every whole-word occurrence of `pattern` in `text`. A match may not touch a
+ * letter, digit, or underscore on either side, so `PLAN-0091` does not contain
+ * `PLAN-009`. Matching is as exact as the pattern: a literal ID pattern matches only the
+ * exact spelling. The pattern must be global.
  */
-function citedIds(text: string, ids: ReadonlySet<string>): Set<string> {
+export function wholeWordMatches(text: string, pattern: RegExp | null): Set<string> {
   const found = new Set<string>();
-  if (ids.size === 0) return found;
-  const pattern = new RegExp(
-    [...ids].sort((left, right) => right.length - left.length).map(escapeRegExp).join("|"),
-    "gu",
-  );
+  if (!pattern) return found;
   for (const match of text.matchAll(pattern)) {
     const start = match.index ?? 0;
     const end = start + match[0].length;
@@ -72,6 +76,7 @@ export function journalCitationDiagnostics(
   );
   const hasJournal = view.some((item) => item.document.zone === "journal");
   if (!hasJournal) return result;
+  const journalPattern = literalIdPattern(journalIds);
 
   for (const item of view) {
     if (item.document.zone !== "durable") continue;
@@ -84,7 +89,7 @@ export function journalCitationDiagnostics(
           : `${target.owner}/${target.document.path}`);
       if (!cited.has(name)) cited.set(name, diagnostic(item, name));
     }
-    for (const id of citedIds(item.document.source, journalIds)) {
+    for (const id of wholeWordMatches(item.document.source, journalPattern)) {
       // A document naming its own identity is not a citation.
       if (id === item.document.id) continue;
       if (!cited.has(id)) cited.set(id, diagnostic(item, id));

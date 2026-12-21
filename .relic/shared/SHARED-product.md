@@ -27,9 +27,11 @@ Federation changes consultability, not document ownership or the developer's aut
 to approve coordinated writes.
 
 `relic verify` is a read-only gate for the selected project boundary. It reports every
-read-model warning and error, including a project-address-qualified warning when a
-member-authored relative link leaves its owning project, and exits unsuccessfully so
-automated agent gates can require repair. It never rewrites knowledge or broadens a
+read-model diagnostic, including a project-address-qualified warning when a
+member-authored relative link leaves its owning project, and the citation checks over
+spec artifacts and the project files Git lists. It exits unsuccessfully on any warning
+or error so automated agent gates can require repair; info diagnostics are listed and
+never fail it. It never rewrites knowledge or broadens a
 member's link authority.
 
 Persistence is developer-owned. The skill may suggest that durable behavior,

@@ -7,6 +7,7 @@ import {
   type ArtifactView,
 } from "../api";
 import { Callout, Chip } from "../components/bits";
+import { DiagnosticList } from "../components/DiagnosticList";
 import { ProjectChip } from "../components/ProjectChip";
 
 export function ArtifactPage({ path, project }: { path: string; project?: string }) {
@@ -64,6 +65,8 @@ export function ArtifactPage({ path, project }: { path: string; project?: string
           ))}
         </ul>
       </section>
+
+      <DiagnosticList diagnostics={view.artifact.diagnostics} />
 
       {view.artifact.searchableText !== undefined ? (
         <pre className="rl-artifact-source">{view.artifact.searchableText}</pre>

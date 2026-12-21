@@ -4,7 +4,6 @@ import {
   artifactRoute,
   documentRoute,
   fetchDocument,
-  type Diagnostic,
   type DocumentView,
   type KnowledgeBacklink,
   type KnowledgeLink,
@@ -16,24 +15,7 @@ import { KnowledgeAnchor } from "../components/KnowledgeAnchor";
 import { Markdown } from "../components/Markdown";
 import { Metadata } from "../components/Metadata";
 import { ProjectChip } from "../components/ProjectChip";
-import { diagnosticTone } from "../diagnostics";
-
-function DiagnosticList({ diagnostics }: { diagnostics: Diagnostic[] }) {
-  if (diagnostics.length === 0) return null;
-  return (
-    <section className="rl-section">
-      <h2>Maintenance evidence</h2>
-      <div className="rl-diagnostics">
-        {diagnostics.map((diagnostic, index) => (
-          <Callout key={`${diagnostic.code}:${index}`} type={diagnosticTone(diagnostic.severity)}>
-            <strong>{diagnostic.code}</strong> — {diagnostic.message}
-            {diagnostic.href && <code>{diagnostic.href}</code>}
-          </Callout>
-        ))}
-      </div>
-    </section>
-  );
-}
+import { DiagnosticList } from "../components/DiagnosticList";
 
 function Outgoing({ link }: { link: KnowledgeLink }) {
   return (

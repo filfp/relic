@@ -6,6 +6,23 @@ untrusted input. Security issues include path or symbolic-link escapes, active c
 execution, unsafe artifact delivery, writes outside the selected engine root,
 unexpected network exposure, and compromised distribution artifacts.
 
+## Read boundaries
+
+Search, serve, and the viewer read only the canonical corpus and spec artifacts declared
+by `relic.yaml`. `relic verify` also reads the project files Git lists, to check their
+citations, and that is the only read beyond the corpus:
+
+- the CLI runs `git -c core.fsmonitor=false ls-files -z --cached --others
+  --exclude-standard` in each reached project directory, with an argument array and no
+  shell, and passes the list to core; core never spawns a process;
+- core reads a listed path only when it is relative, has no `..` segment, resolves inside
+  the project root, and still resolves inside it after symbolic links are followed;
+- directories, binary files, files over 1 MiB, corpus roots, and federation member roots
+  are skipped; nothing is written, and file contents appear only in diagnostics that name
+  a path and an identifier or relative path found in it.
+
+Without a Git repository or a `git` binary, verify reads no project files and says so.
+
 ## Supported Versions
 
 Only the latest published version of `relic-cli` receives security fixes.
