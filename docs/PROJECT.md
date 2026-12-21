@@ -109,8 +109,9 @@ shapes tested locally.
 ### `.relic` and `relic.yaml`
 
 `relic.yaml` is the only project configuration authority. Its topology paths contain the
-current canonical product knowledge: specs, shared documents, and project-defined record
-kinds such as requirements, decisions, business rules, glossary entries, and epics. Its
+canonical corpus: durable knowledge (specs, shared documents, and `records` kinds such as
+requirements and decisions) and the journal of the work that produced it (`journal` kinds
+such as epics and tickets). Its
 optional federation map adds explicit, transitively composed member-project edges without
 filesystem autodiscovery.
 

@@ -5,6 +5,10 @@ import { join } from "node:path";
 
 import { runVerify } from "../commands/verify.ts";
 
+const journalFixture = join(
+  import.meta.dir,
+  "../../../core/src/__fixtures__/journal-project",
+);
 const temporaryDirectories: string[] = [];
 let lines: string[];
 let originalLog: typeof console.log;
@@ -111,4 +115,49 @@ describe("Relic verify command", () => {
     }));
     expect(lines[0]).toBe("Relic verify: failed (2 issues)");
   });
+
+  test("fails the gate when a durable document cites a journal document", async () => {
+    const output = await runVerify({ projectDir: journalFixture });
+
+    expect(output.valid).toBe(false);
+    expect(output.diagnostics
+      .filter((item) => item.diagnostic.code === "durable-cites-journal")
+      .map((item) => [item.diagnostic.path, item.diagnostic.message])).toEqual([
+      [
+        "docs/decisions/ADR-001-rounding.md",
+        "ADR-001 cites TICKET-k3x9p, a journal document; durable documents describe the current product and cannot depend on the journal.",
+      ],
+      [
+        "docs/shared/SHARED-glossary.md",
+        "SHARED-glossary cites TICKET-k3x9p, a journal document; durable documents describe the current product and cannot depend on the journal.",
+      ],
+      [
+        "docs/specs/001-checkout/index.html",
+        "001-checkout cites PLAN-009, a journal document; durable documents describe the current product and cannot depend on the journal.",
+      ],
+    ]);
+    expect(lines).toContain(
+      "[error] root: 001-checkout cites PLAN-009, a journal document; durable documents describe the current product and cannot depend on the journal.",
+    );
+  });
+
+  test("passes a journal whose durable documents cite nothing in it", async () => {
+    const project = createProject();
+    writeProject(project);
+    mkdirSync(join(project, "knowledge/plans"), { recursive: true });
+    writeFileSync(
+      join(project, "knowledge/plans/PLAN-001-start.md"),
+      "---\nid: PLAN-001\n---\n\n# Start\n\nBuilds [the spec](../specs/001-same/index.html) and NOTE-001.\n",
+    );
+    writeFileSync(
+      join(project, "relic.yaml"),
+      "topology:\n  specs: knowledge/specs\n  shared: knowledge/shared\n  records:\n    note: knowledge/notes\n  journal:\n    plan: knowledge/plans\n",
+    );
+
+    const output = await runVerify({ projectDir: project });
+
+    expect(output.diagnostics).toEqual([]);
+    expect(output.valid).toBe(true);
+  });
 });
+

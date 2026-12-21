@@ -52,6 +52,7 @@ function documentSummary(
     path,
     format: "markdown",
     memberships,
+    zone: "durable",
     id,
     label: `${id} label`,
     metadata: {},
@@ -88,6 +89,36 @@ describe("Relic viewer content rendering", () => {
     };
 
     expect(membershipOptions(project)).toEqual(["spec", "risk", "custom"]);
+  });
+
+  test("lists journal kinds after durable kinds in the membership filters", () => {
+    const project: ProjectView = {
+      project: { name: "fixture", path: "/fixture" },
+      topology: {
+        specs: ".relic/specs",
+        shared: ".relic/shared",
+        records: { adr: "knowledge/decisions" },
+        journal: { plan: "knowledge/plans", ticket: "knowledge/tickets" },
+      },
+      documents: [
+        { ...documentSummary("ticket.md", ["ticket"]), zone: "journal" },
+        { ...documentSummary("plan.md", ["plan"]), zone: "journal" },
+        documentSummary("adr.md", ["adr"]),
+        documentSummary("spec.md", ["spec"]),
+      ],
+      artifacts: [],
+      diagnostics: [],
+      counts: {
+        documents: 4,
+        artifacts: 0,
+        diagnostics: 0,
+        errors: 0,
+        warnings: 0,
+        orphans: 0,
+      },
+    };
+
+    expect(membershipOptions(project)).toEqual(["spec", "adr", "plan", "ticket"]);
   });
 
   test("filters and groups the catalog by exact membership shape without duplicates", () => {

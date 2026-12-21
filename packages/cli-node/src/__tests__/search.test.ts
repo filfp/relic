@@ -23,6 +23,10 @@ const fixture = join(
   import.meta.dir,
   "../../../core/src/__fixtures__/relic-2-project",
 );
+const journalFixture = join(
+  import.meta.dir,
+  "../../../core/src/__fixtures__/journal-project",
+);
 let lines: string[];
 let originalLog: typeof console.log;
 const temporaryDirectories: string[] = [];
@@ -459,4 +463,30 @@ describe("Relic 2.0 search command", () => {
     expect(Object.keys(output).sort()).toEqual(["formatVersion", "query", "results"]);
     expect(output).not.toHaveProperty("projects");
   });
+
+  test("returns journal documents with their zone and filters by journal kind", async () => {
+    const output = await runSearch({
+      kinds: ["plan"],
+      json: true,
+      projectDir: journalFixture,
+    });
+
+    expect(output.results).toEqual([
+      expect.objectContaining({
+        type: "document",
+        id: "PLAN-009",
+        memberships: ["plan"],
+        zone: "journal",
+      }),
+    ]);
+
+    lines = [];
+    await runSearch({ query: "rounded once", projectDir: journalFixture });
+    expect(lines).toContain("  memberships: adr");
+    expect(lines).not.toContain("  zone: durable");
+    lines = [];
+    await runSearch({ kinds: ["ticket"], projectDir: journalFixture });
+    expect(lines).toContain("  zone: journal");
+  });
 });
+

@@ -45,6 +45,5 @@ Releases publish the same five-command product through npm and platform-specific
 wheels. The release workflow uses pinned actions, frozen dependency installation, and
 trusted PyPI publishing.
 
-See the [portability requirement](../records/requirements/non-functional/NFR-001-portable-stateless-operation.md),
-the [release epic](../records/epics/EPIC-001-relic-2-release.md), and the
-[federation specification](../specs/002-relic-federation/index.html).
+See the [portability requirement](../records/requirements/non-functional/NFR-001-portable-stateless-operation.md)
+and the [federation specification](../specs/002-relic-federation/index.html).

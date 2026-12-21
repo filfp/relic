@@ -46,5 +46,4 @@ member knowledge.
 
 See the [product boundary](../../../shared/SHARED-product.md),
 [skill-first architecture](../../decisions/ADR-001-skill-first-stateless-architecture.md),
-the [federation specification](../../../specs/002-relic-federation/index.html), and
-the [roast discipline epic](../../epics/EPIC-003-skill-roast-discipline.md).
+and the [federation specification](../../../specs/002-relic-federation/index.html).

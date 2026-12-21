@@ -11,7 +11,12 @@ export function membershipOptions(project: {
   topology?: KnowledgeTopology;
   documents: DocumentSummary[];
 }): string[] {
-  const declared = ["spec", "shared", ...Object.keys(project.topology?.records ?? {})];
+  const declared = [
+    "spec",
+    "shared",
+    ...Object.keys(project.topology?.records ?? {}),
+    ...Object.keys(project.topology?.journal ?? {}),
+  ];
   const present = project.documents.flatMap((document) => document.memberships);
   return [...new Set([...declared, ...present])]
     .filter((membership) => present.includes(membership));

@@ -9,6 +9,29 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `topology.journal` declares record kinds for the work that produces knowledge, such as
+  plans or tickets, with the same key rules as `topology.records`. A kind is declared in
+  one map only. Journal documents are canonical: searched, filtered by `--kind`, linked,
+  served, checked for duplicate IDs, and composed across federation like any record.
+- Documents, document summaries, and document search results carry `zone`: `durable` for
+  specs, shared documents, and `records` kinds, `journal` for `journal` kinds. Human search
+  output adds `zone: journal` to journal results. `formatVersion` stays `1`.
+- `relic verify` reports `durable-cites-journal`, an error, when a durable document links
+  to a journal document or names an existing journal document's ID (whole word, exact
+  spelling, anywhere in its source, code blocks included). Every reached project's durable
+  documents are checked against every journal ID in the selected view. Spec artifacts are
+  not scanned. The viewer shows it with the other diagnostics.
+- The viewer lists journal kinds in the catalog filters and marks journal documents.
+- The skill's authoring guidance explains the durable and journal zones.
+
+### Changed
+
+- `topology.records` is optional; only `specs` and `shared` are required. An absent map
+  declares no kinds, and the parsed topology reports `records: {}`. Projects without
+  `journal` behave as before.
+
 ## [2.4.1] — 2026-12-09
 
 ### Changed

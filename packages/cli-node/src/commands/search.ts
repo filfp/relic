@@ -58,6 +58,7 @@ function humanResult(result: KnowledgeSearchResult): string[] {
       `[document] ${identity}`,
       `  path: ${result.path}`,
       `  memberships: ${result.memberships.join(", ")}`,
+      ...(result.zone === "journal" ? ["  zone: journal"] : []),
       ...(result.snippet ? [`  ${result.snippet}`] : []),
     ];
   }
@@ -76,6 +77,7 @@ function humanFederatedResult(result: FederatedKnowledgeSearchResult): string[] 
       `  project: ${result.project.join("/")}`,
       `  path: ${result.path}`,
       `  memberships: ${result.memberships.join(", ")}`,
+      ...(result.zone === "journal" ? ["  zone: journal"] : []),
       ...(result.snippet ? [`  ${result.snippet}`] : []),
     ];
   }

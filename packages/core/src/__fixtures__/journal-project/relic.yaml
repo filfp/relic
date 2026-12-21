@@ -1,0 +1,8 @@
+topology:
+  specs: docs/specs
+  shared: docs/shared
+  records:
+    adr: docs/decisions
+  journal:
+    plan: docs/plans
+    ticket: docs/tickets

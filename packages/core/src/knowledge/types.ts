@@ -4,6 +4,12 @@ export type CorpusMembership = "spec" | "shared" | RecordKind;
 
 export type DocumentFormat = "markdown" | "spec-html";
 
+/**
+ * How a canonical document ages. Specs, shared documents, and `topology.records` kinds are
+ * durable; `topology.journal` kinds are journal. Both zones are canonical corpus.
+ */
+export type CorpusZone = "durable" | "journal";
+
 export type DiagnosticSeverity = "error" | "warning" | "info";
 
 export interface KnowledgeDiagnostic {
@@ -17,7 +23,10 @@ export interface KnowledgeDiagnostic {
 export interface KnowledgeTopology {
   specs: string;
   shared: string;
+  /** Durable record kinds. Normalized to an empty map when the project declares none. */
   records: Record<RecordKind, string>;
+  /** Journal record kinds; present only when the project declares `topology.journal`. */
+  journal?: Record<RecordKind, string>;
 }
 
 export interface FederationConfiguration {
@@ -93,6 +102,7 @@ export interface CanonicalDocument {
   path: string;
   format: DocumentFormat;
   memberships: CorpusMembership[];
+  zone: CorpusZone;
   id?: string;
   title?: string;
   label: string;
@@ -211,6 +221,7 @@ export type KnowledgeSearchResult =
       label: string;
       id?: string;
       memberships: CorpusMembership[];
+      zone: CorpusZone;
       metadata: Record<string, unknown>;
       links: KnowledgeLink[];
       backlinks: KnowledgeBacklink[];

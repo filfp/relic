@@ -11,7 +11,11 @@ import {
   type RelicProjectConfigurationRead,
 } from "./config.ts";
 import { composeFederatedRelationships } from "./relationships.ts";
-import { loadKnowledgeProjectFromConfiguration } from "./read-model.ts";
+import { journalCitationDiagnostics } from "./journal.ts";
+import {
+  appendDocumentDiagnostics,
+  loadKnowledgeProjectFromConfiguration,
+} from "./read-model.ts";
 import type {
   FederatedKnowledgeDiagnostic,
   FederatedKnowledgeProject,
@@ -129,6 +133,34 @@ function federatedOutboundLinkDiagnostics(
       }];
     });
   });
+}
+
+/**
+ * Runs the journal citation rule over the composed view: each reached project's durable
+ * documents are checked against every journal document and ID the view contains.
+ */
+function applyJournalCitationRule(
+  projects: FederationProjectNode[],
+  documents: FederatedDocument[],
+): void {
+  const byReference = new Map(
+    documents.map((item) => [
+      `${item.project.join("/")}\0${item.document.path}`,
+      item.document,
+    ]),
+  );
+  const additions = journalCitationDiagnostics(documents.map((item) => ({
+    document: item.document,
+    owner: item.project.join("/"),
+    linkTargets: item.links.flatMap((link) => {
+      if (link.status !== "canonical" || !link.target) return [];
+      const target = byReference.get(
+        `${link.target.project.join("/")}\0${link.target.path}`,
+      );
+      return target ? [{ document: target, owner: link.target.project.join("/") }] : [];
+    }),
+  })));
+  for (const node of projects) appendDocumentDiagnostics(node.knowledge, additions);
 }
 
 export function loadFederatedKnowledgeProject(
@@ -294,6 +326,7 @@ export function loadFederatedKnowledgeProject(
     projects,
     new Map(projects.map((node) => [node.address.join("/"), node.projectRoot])),
   );
+  applyJournalCitationRule(projects, documents);
   return {
     projects,
     edges,
